@@ -265,9 +265,6 @@
             "drupal/select2": {
                 "remove Drag to re-order entity_type description": "https://www.drupal.org/files/issues/2023-09-08/select2-remove-drag-to-reorder-description-3178287-11.patch"
             },
-            "drupal/m4032404": {
-        "Rebuild routes before saving roles during database updates": "https://www.drupal.org/files/issues/2026-08-17/m4032404_3617515_2.patch"
-            },
             "drupal/redirect": {
                 "Latest version of Redirect module failed to run updates. - https://www.drupal.org/project/redirect/issues/3543872#comment-16363797": "https://www.drupal.org/files/issues/2025-11-28/redirect-3543872-15.patch"
             },
