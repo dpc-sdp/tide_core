@@ -33,10 +33,6 @@ function _tide_data_pipeline_install_csv_template_file() {
  * Applies the dataset field enhancer to field_select_dataset in JSON:API.
  */
 function tide_data_pipeline_update_11001() {
-  if (!\Drupal::moduleHandler()->moduleExists('jsonapi_extras')) {
-    return t('JSON:API Extras is not enabled, skipped.');
-  }
-
   /** @var \Drupal\jsonapi_extras\Entity\JsonapiResourceConfig|null $resource_config */
   $resource_config = \Drupal::entityTypeManager()
     ->getStorage('jsonapi_resource_config')

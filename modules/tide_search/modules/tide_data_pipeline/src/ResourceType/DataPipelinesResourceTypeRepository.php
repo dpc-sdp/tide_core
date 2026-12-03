@@ -12,6 +12,13 @@ use Drupal\jsonapi_extras\ResourceType\ConfigurableResourceTypeRepository;
  * uses resource type names as link keys, where colons are invalid. A resource
  * type without routes is not linked, unlike a disabled resource type it can
  * still be the target of a relationship such as field_select_dataset.
+ *
+ * This overrides protected static methods of the core repository, which is
+ * marked @internal. Recheck it when core or jsonapi_extras is upgraded: the
+ * kernel test DataPipelinesResourceTypeRepositoryTest covers the behaviour.
+ *
+ * @see \Drupal\jsonapi\ResourceType\ResourceTypeRepository::isLocatableResourceType()
+ * @see \Drupal\jsonapi\ResourceType\ResourceTypeRepository::isMutableResourceType()
  */
 class DataPipelinesResourceTypeRepository extends ConfigurableResourceTypeRepository {
 

@@ -16,6 +16,13 @@ use Symfony\Component\Routing\RouteCollection;
  * related or include request for a dataset the user cannot view fails with a
  * 500 error instead of reporting the access denied error.
  *
+ * Only the individual route is added. When the error is about a relationship
+ * of the dataset itself, JSON:API links to the related route of that field
+ * instead, which does not exist, so that case still returns a 500 error. It
+ * needs a nested include through field_select_dataset by a user who may only
+ * view the label of the dataset.
+ *
+ * @see https://www.drupal.org/project/drupal/issues/3090253
  * @see \Drupal\jsonapi\Normalizer\EntityAccessDeniedHttpExceptionNormalizer
  * @see \Drupal\tide_data_pipeline\ResourceType\DataPipelinesResourceTypeRepository
  */

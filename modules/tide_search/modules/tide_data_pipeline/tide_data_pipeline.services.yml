@@ -5,3 +5,8 @@ services:
       - { name: data_pipelines_source_resource }
   Drupal\tide_data_pipeline\Hook\TideDataPipelineHooks:
     autowire: true
+  tide_data_pipeline.route_subscriber:
+    class: Drupal\tide_data_pipeline\Routing\DataPipelinesRouteSubscriber
+    arguments: ['@jsonapi.resource_type.repository', '%jsonapi.base_path%']
+    tags:
+      - { name: event_subscriber }
