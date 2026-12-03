@@ -26,6 +26,14 @@ final class TideLandingPagePostUpdateTest extends KernelTestBase {
 
   /**
    * {@inheritdoc}
+   *
+   * The test seeds the malformed display the post-update hook repairs, which
+   * does not match its config schema.
+   */
+  protected $strictConfigSchema = FALSE;
+
+  /**
+   * {@inheritdoc}
    */
   protected static $modules = [
     'system',
@@ -36,6 +44,7 @@ final class TideLandingPagePostUpdateTest extends KernelTestBase {
     'text',
     'token',
     'smart_trim',
+    'workflows',
     'content_moderation',
   ];
 
