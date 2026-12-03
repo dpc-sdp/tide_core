@@ -121,7 +121,7 @@
         "drupal/migrate_tools": "^6.0",
         "drupal/range": "^1.5",
         "drupal/jsonapi_extras": "^3.23",
-        "drupal/jsonapi_menu_items": "^1.2",
+        "drupal/jsonapi_menu_items": "^1.2.9",
         "drupal/jsonapi_resources": "^1.0.0-beta5@beta",
         "drupal/schemata": "^1.0@beta",
         "drupal/create_menus_permission": "^1.1.0",
@@ -250,7 +250,7 @@
                 "Provide schemas for the string date, UUID link and URL link enhancers": "https://raw.githubusercontent.com/dpc-sdp/tide_core/master/patches/drupal11/jsonapi-extras-enhancer-schema.patch"
             },
             "drupal/jsonapi_menu_items": {
-                "Allow filtering of response payload - https://www.drupal.org/project/jsonapi_menu_items/issues/3350524#comment-16132264": "https://www.drupal.org/files/issues/2025-06-03/3350524-filter_fields-8.patch"
+                "Allow filtering of response payload - https://www.drupal.org/project/jsonapi_menu_items/issues/3350524 (rerolled for 1.2.9)": "https://gist.githubusercontent.com/vincent-gao/a70f98184d110e844ba987af61d24be2/raw/9a7b860c9a1c57cfd495978999074a7855338c60/jsonapi-menu-items-filter-fields-1.2.9.patch"
             },
             "drupal/linkit": {
                 "Unpublished nodes not included even when option is selected - https://www.drupal.org/project/linkit/issues/3049946#comment-14953079": "https://www.drupal.org/files/issues/2023-03-06/linkit-unpublished-nodes-not-included-3049946-32.patch"
