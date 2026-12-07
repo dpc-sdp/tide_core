@@ -38,7 +38,7 @@
         "drupal/linkit": "^7.0",
         "drupal/json_field": "^1.7",
         "drupal/login_redirect_per_role": "^1.9",
-        "drupal/m4032404": "^2.0",
+        "drupal/m4032404": "^2.0.4",
         "drupal/maxlength": "^3.2",
         "drupal/entity_hierarchy": "^5.0.0-rc2@RC",
         "drupal/elasticsearch_connector": "^7.0",
@@ -121,7 +121,7 @@
         "drupal/migrate_tools": "^6.0",
         "drupal/range": "^1.5",
         "drupal/jsonapi_extras": "^3.23",
-        "drupal/jsonapi_menu_items": "^1.2",
+        "drupal/jsonapi_menu_items": "^1.2.9",
         "drupal/jsonapi_resources": "^1.0.0-beta5@beta",
         "drupal/schemata": "^1.0@beta",
         "drupal/create_menus_permission": "^1.1.0",
@@ -172,6 +172,7 @@
                 "[project-root]/.gitattributes": false
             }
         },
+        "composer-exit-on-patch-failure": true,
         "patches": {
             "drupal/clamav": {
                 "Restore Drush 13 command service construction and module namespace": "https://raw.githubusercontent.com/dpc-sdp/tide_core/master/patches/drupal11/clamav-drush-13-factory.patch"
@@ -250,7 +251,7 @@
                 "Provide schemas for the string date, UUID link and URL link enhancers": "https://raw.githubusercontent.com/dpc-sdp/tide_core/master/patches/drupal11/jsonapi-extras-enhancer-schema.patch"
             },
             "drupal/jsonapi_menu_items": {
-                "Allow filtering of response payload - https://www.drupal.org/project/jsonapi_menu_items/issues/3350524#comment-16132264": "https://www.drupal.org/files/issues/2025-06-03/3350524-filter_fields-8.patch"
+                "Allow filtering of response payload - https://www.drupal.org/project/jsonapi_menu_items/issues/3350524 (rerolled for 1.2.9)": "https://gist.githubusercontent.com/vincent-gao/a70f98184d110e844ba987af61d24be2/raw/9a7b860c9a1c57cfd495978999074a7855338c60/jsonapi-menu-items-filter-fields-1.2.9.patch"
             },
             "drupal/linkit": {
                 "Unpublished nodes not included even when option is selected - https://www.drupal.org/project/linkit/issues/3049946#comment-14953079": "https://www.drupal.org/files/issues/2023-03-06/linkit-unpublished-nodes-not-included-3049946-32.patch"
@@ -264,9 +265,6 @@
             },
             "drupal/select2": {
                 "remove Drag to re-order entity_type description": "https://www.drupal.org/files/issues/2023-09-08/select2-remove-drag-to-reorder-description-3178287-11.patch"
-            },
-            "drupal/m4032404": {
-        "Rebuild routes before saving roles during database updates": "https://www.drupal.org/files/issues/2026-08-17/m4032404_3617515_2.patch"
             },
             "drupal/redirect": {
                 "Latest version of Redirect module failed to run updates. - https://www.drupal.org/project/redirect/issues/3543872#comment-16363797": "https://www.drupal.org/files/issues/2025-11-28/redirect-3543872-15.patch"
