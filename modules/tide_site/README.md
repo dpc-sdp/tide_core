@@ -85,6 +85,10 @@ on pipes. The key being the tid and value being a list of domains separated by
 This command can be used to ensure the preview and url enhancer features will
 work on headless sites on non production environments.
 
+The command makes no changes in production. An environment is treated as
+production if any of `LAGOON_GIT_BRANCH`, `LAGOON_ENVIRONMENT_TYPE`,
+`ENVIRONMENT_TYPE` or `MARINA_ENVIRONMENT` is set to `production`.
+
 ## Attribution
 Single Digital Presence offers government agencies an open and flexible toolkit to build websites quickly and cost-effectively.
 <p align="center"><a href="https://www.vic.gov.au/what-single-digital-presence-offers" target="_blank"><img src="docs/SDP_Logo_VicGov_RGB.jpg" alt="SDP logo" height="150"></a></p>

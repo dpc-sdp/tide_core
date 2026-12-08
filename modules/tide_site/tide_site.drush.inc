@@ -6,6 +6,7 @@
  */
 
 use Drupal\taxonomy\Entity\Term;
+use Drupal\tide_site\TideSiteEnvironment;
 
 /**
  * Implements hook_drush_command().
@@ -31,9 +32,8 @@ function tide_site_drush_command() {
 function drush_tide_site_env_domain_update() {
 
   try {
-    $environment = getenv('LAGOON_GIT_BRANCH');
-    if ($environment == 'production') {
-      drush_print('This command cannot run in Lagoon production environments.');
+    if (TideSiteEnvironment::isProduction()) {
+      drush_print('This command cannot run in production environments.');
     }
     else {
       $fe_domains = getenv('FE_DOMAINS');
