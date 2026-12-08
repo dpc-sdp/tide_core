@@ -71,7 +71,7 @@
         "drupal/twig_field_value": "^2.0",
         "drupal/views_data_export": "^1.10",
         "drupal/views_menu_children_filter": "^4.0.2",
-        "drupal/viewsreference": "^2.0@beta",
+        "drupal/viewsreference": "2.0.0-beta15",
         "drupal/workbench": "^1.4",
         "drupal/dynamic_entity_reference": "^3.0",
         "drupal/scheduled_transitions": "2.5",
