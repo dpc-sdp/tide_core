@@ -37,9 +37,11 @@
       <directory>./tests/src/Unit</directory>
       <directory>./modules/*/tests/src/Unit</directory>
     </testsuite>
-    <!--    <testsuite name="kernel">-->
-    <!--      <file>./tests/TestSuites/KernelTestSuite.php</file>-->
-    <!--    </testsuite>-->
+    <testsuite name="kernel">
+      <directory>./tests/src/Kernel</directory>
+      <directory>./modules/*/tests/src/Kernel</directory>
+      <directory>./modules/*/modules/*/tests/src/Kernel</directory>
+    </testsuite>
     <!--    <testsuite name="functional">-->
     <!--      <file>./tests/TestSuites/FunctionalTestSuite.php</file>-->
     <!--    </testsuite>-->
