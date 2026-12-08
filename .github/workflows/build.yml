@@ -3,6 +3,10 @@ name: build
 on:
   push:
   workflow_dispatch:
+  # Nightly build of the default branch, so an upstream release that breaks
+  # it (a dependency or a patch that no longer applies) shows up within a day.
+  schedule:
+    - cron: '0 17 * * *'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -41,6 +45,9 @@ jobs:
 
       - name: Run PHPUnit unit tests
         run: ddev exec vendor/bin/phpunit --testsuite unit
+
+      - name: Run PHPUnit kernel tests
+        run: ddev exec vendor/bin/phpunit --testsuite kernel
 
       - name: Run Behat tests (tide_core)
         run: ddev exec vendor/bin/behat --strict --colors --tags='~@skipped' tests
