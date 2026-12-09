@@ -1,0 +1,5 @@
+tide_webform.vicmap_address_mapping_settings:
+  title: 'Vicmap Address Lookup Target Keys'
+  route_name: tide_webform.vicmap_address_mapping_settings
+  parent_id: webform.config
+  weight: 100

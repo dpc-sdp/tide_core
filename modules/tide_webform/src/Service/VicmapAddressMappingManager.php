@@ -28,7 +28,8 @@ final class VicmapAddressMappingManager {
   /**
    * Returns available target keys as [key => label].
    *
-   * @return array<string, string>
+   * @return array
+   *   <string, string>
    */
   public function getTargetKeyOptions(): array {
     $config = $this->configFactory->get('tide_webform.vicmap_address_mappings');
@@ -65,7 +66,8 @@ final class VicmapAddressMappingManager {
   /**
    * Extracts all vicmap_address_lookup #field_mappings from a webform.
    *
-   * @return array<string, array<string, string>>
+   * @return array
+   * <string, array<string, string>>
    */
   public function getWebformMappings(WebformInterface $webform): array {
     $result = [];

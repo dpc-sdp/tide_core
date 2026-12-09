@@ -272,9 +272,10 @@ class VicmapAddressLookup extends TextField {
   }
 
   /**
-   * Extracts [source_field => target_key] sibling mappings from form state or POST input.
-   *
-   * @return array<string, string>
+   * Extracts [source_field => target_key] sibling mappings.
+   *  
+   * @return array
+   *   <string, string>
    */
   protected function extractSiblingMappings(FormStateInterface $form_state, bool $add_errors): array {
     $rows = $this->extractTableRows($form_state);
@@ -323,7 +324,8 @@ class VicmapAddressLookup extends TextField {
   /**
    * Extracts table rows from form state values or POST user input.
    *
-   * @return array<int|string, mixed>
+   * @return array
+   *   <int|string, mixed>
    */
   protected function extractTableRows(FormStateInterface $form_state): array {
     $candidates = [
@@ -348,7 +350,8 @@ class VicmapAddressLookup extends TextField {
   /**
    * Resolves saved mappings when building the configuration form.
    *
-   * @return array<string, string>
+   * @return array
+   *   <string, string>
    */
   protected function resolveSavedMappings(array $element_properties): array {
     if (isset($element_properties['field_mappings']) && is_array($element_properties['field_mappings']) && $element_properties['field_mappings'] !== []) {
@@ -377,7 +380,8 @@ class VicmapAddressLookup extends TextField {
    *
    * Restricted to textfield, select, and textarea elements on the webform.
    *
-   * @return array<string, string>
+   * @return array
+   *   <string, string>
    */
   protected function getWebformFieldOptions(?WebformInterface $webform, string $exclude_key): array {
     if (!$webform) {
