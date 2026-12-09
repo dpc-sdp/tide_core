@@ -67,7 +67,7 @@ final class VicmapAddressMappingManager {
    * Extracts all vicmap_address_lookup #field_mappings from a webform.
    *
    * @return array
-   * <string, array<string, string>>
+   *   <string, array<string, string>>
    */
   public function getWebformMappings(WebformInterface $webform): array {
     $result = [];

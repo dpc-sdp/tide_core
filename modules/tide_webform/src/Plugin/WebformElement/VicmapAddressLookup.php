@@ -273,7 +273,7 @@ class VicmapAddressLookup extends TextField {
 
   /**
    * Extracts [source_field => target_key] sibling mappings.
-   *  
+   *
    * @return array
    *   <string, string>
    */
