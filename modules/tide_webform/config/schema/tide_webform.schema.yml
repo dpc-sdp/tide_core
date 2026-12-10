@@ -1,0 +1,13 @@
+tide_webform.vicmap_address_mappings:
+  type: config_object
+  label: 'Tide Webform Vicmap Address Mappings'
+  mapping:
+    default_source_key:
+      type: string
+      label: 'Default primary key'
+    available_target_keys:
+      type: sequence
+      label: 'Available target keys'
+      sequence:
+        type: string
+        label: 'Target key'

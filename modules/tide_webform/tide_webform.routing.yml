@@ -1,0 +1,7 @@
+tide_webform.vicmap_address_mapping_settings:
+  path: '/admin/structure/webform/config/vicmap-address-mappings'
+  defaults:
+    _form: '\Drupal\tide_webform\Form\VicmapAddressMappingSettingsForm'
+    _title: 'Vicmap Address Lookup Target Keys'
+  requirements:
+    _permission: 'administer tide webform vicmap mappings'
