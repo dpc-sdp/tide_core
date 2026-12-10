@@ -1,5 +1,6 @@
 default_source_key: 'num_road_address'
 available_target_keys:
+  - num_road_address
   - postcode
   - state
   - suburb
