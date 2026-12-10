@@ -203,7 +203,7 @@ class TideCoreOperation {
    * Updates files view.
    */
   public function useCustomFilesView() {
-    module_load_include('inc', 'tide_core', 'includes/helpers');
+    \Drupal::moduleHandler()->loadInclude('tide_core', 'inc', 'includes/helpers');
     $config_location = [\Drupal::service('extension.list.module')->getPath('tide_core') . '/config/optional'];
     $config_read = _tide_read_config('views.view.enhanced_files', $config_location, TRUE);
     $storage = \Drupal::entityTypeManager()->getStorage('view');
@@ -259,29 +259,97 @@ class TideCoreOperation {
   }
 
   /**
-   * Enables paragraphs_library.
+   * Assign permissions for CKEditor template usage.
    */
-  public function alterParagraphsLibrary() {
-    // Enabled paragraphs_library module.
-    if (!\Drupal::moduleHandler()->moduleExists('paragraphs_library')) {
-      /** @var \Drupal\Core\Extension\ModuleInstallerInterface $module_installer */
-      $module_installer = \Drupal::service('module_installer');
-      $module_installer->install(['paragraphs_library']);
+  public function assignCkeditorTemplatesPermission() {
+    $role = Role::load('authenticated');
+    if ($role) {
+      $role->grantPermission('insert ckeditor templates');
+      $role->save();
+    }
+  }
+
+  /**
+   * Enables the JSON-LD engine schema defaults on the node metatag default.
+   *
+   * Ensures the schema modules are installed and that every node bundle emits a
+   * schema.org WebPage + BreadcrumbList in its JSON-LD. The actual trail is
+   * provided by the tide_core breadcrumb service (overridable via
+   * hook_tide_breadcrumb_alter()).
+   *
+   * This lives here (rather than only in config/optional) because the metatag
+   * module ships its own metatag.metatag_defaults.node in config/install, so
+   * tide_core's optional copy is skipped on a fresh install and the schema tags
+   * would never be applied. Idempotent: safe to call on install and update.
+   */
+  public function enableJsonLdSchemaDefaults() {
+    // The JSON-LD engine lives in tide_core, so ensure the schema modules that
+    // power it are installed.
+    $module_installer = \Drupal::service('module_installer');
+    foreach (['schema_metatag', 'schema_web_page'] as $module) {
+      if (!\Drupal::moduleHandler()->moduleExists($module)) {
+        $module_installer->install([$module]);
+      }
     }
 
-    // Overwrites paragraphs_library.
-    $entity_update_items = [
-      'from_library' => 'paragraphs_type',
-      'paragraphs_library' => 'view',
-      'paragraphs_library_browser' => 'view',
-      'paragraphs_library_item.paragraphs_library_item.default' => 'entity_form_display',
-    ];
-    $update_service = \Drupal::service('tide_core.entity_update_helper');
-    foreach ($entity_update_items as $name => $type) {
-      $result = $update_service->updateFromOptional($type, $name);
-      if (!$result) {
-        $update_service->import($type, $name);
+    $storage = \Drupal::entityTypeManager()->getStorage('metatag_defaults');
+    /** @var \Drupal\metatag\Entity\MetatagDefaults|null $defaults */
+    $defaults = $storage->load('node');
+
+    // Create the node defaults from shipped config if they are missing.
+    if ($defaults === NULL) {
+      \Drupal::moduleHandler()->loadInclude('tide_core', 'inc', 'includes/helpers');
+      $config_name = 'metatag.metatag_defaults.node';
+      $config_location = [\Drupal::service('extension.list.module')->getPath('tide_core') . '/config/optional'];
+      $config_read = _tide_read_config($config_name, $config_location, TRUE);
+      if ($config_read) {
+        $storage->createFromStorageRecord($config_read)->save();
       }
+      return;
+    }
+
+    // Otherwise add the schema tags without clobbering existing values.
+    $tags = $defaults->get('tags') ?: [];
+    $tags += [
+      'schema_web_page_type' => 'WebPage',
+      'schema_web_page_breadcrumb' => 'Yes',
+    ];
+    $defaults->set('tags', $tags);
+    $defaults->save();
+  }
+
+  /**
+   * Enables the "Basic tags" metatag group for selected media bundles.
+   *
+   * Updates entity_type_groups in metatag.settings (as configured on
+   * admin/config/search/metatag/settings) for each media bundle that exists.
+   * metatag.settings is owned by the metatag module, so it cannot be shipped
+   * in tide_core's config/install. Existing groups are preserved.
+   *
+   * @param string[]|null $bundles
+   *   Media bundle IDs. Defaults to all existing media bundles.
+   */
+  public function enableMediaMetatagBasicGroup(?array $bundles = NULL) {
+    if (!\Drupal::moduleHandler()->moduleExists('metatag')) {
+      return;
+    }
+
+    $existing_bundles = array_keys(\Drupal::service('entity_type.bundle.info')->getBundleInfo('media'));
+    $bundles = $bundles === NULL ? $existing_bundles : array_intersect($bundles, $existing_bundles);
+
+    $config = \Drupal::configFactory()->getEditable('metatag.settings');
+    $groups = $config->get('entity_type_groups') ?: [];
+
+    $changed = FALSE;
+    foreach ($bundles as $bundle) {
+      if (($groups['media'][$bundle]['basic'] ?? NULL) !== 'basic') {
+        $groups['media'][$bundle]['basic'] = 'basic';
+        $changed = TRUE;
+      }
+    }
+
+    if ($changed) {
+      $config->set('entity_type_groups', $groups)->save();
     }
   }
 

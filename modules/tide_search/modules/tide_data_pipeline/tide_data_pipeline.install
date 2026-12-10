@@ -5,59 +5,52 @@
  * Install file.
  */
 
-use Drupal\Core\Field\BaseFieldDefinition;
-use Drupal\user\Entity\Role;
+use Drupal\Core\File\FileExists;
+use Drupal\Core\File\FileSystemInterface;
 
 /**
- * Imports columns for private datasets.
+ * Implements hook_install().
  */
-function tide_data_pipeline_update_10001() {
-  $entity_definition_update_manager = \Drupal::entityDefinitionUpdateManager();
-  // Handling CSV file fields.
-  $storage_definition_csv = BaseFieldDefinition::create('file')
-    ->setLabel('CSV Private_File')
-    ->setDescription('Csv file update to private location.')
-    ->setSetting('file_extensions', 'csv')
-    ->setSetting('uri_scheme', 'private')
-    ->setRequired(FALSE)
-    ->setDisplayOptions('form', [
-      'type' => 'file_generic',
-    ]);
-  // Install the new field.
-  $entity_definition_update_manager->installFieldStorageDefinition('csv_private_file', 'data_pipelines', 'data_pipelines', $storage_definition_csv);
-
-  // Handling Json file fields.
-  $storage_definition_json = BaseFieldDefinition::create('file')
-    ->setLabel('JSON Private_File')
-    ->setDescription('Json file update to private location.')
-    ->setSetting('file_extensions', 'json')
-    ->setSetting('uri_scheme', 'private')
-    ->setRequired(FALSE)
-    ->setDisplayOptions('form', [
-      'type' => 'file_generic',
-    ]);
-  // Install the new field.
-  $entity_definition_update_manager->installFieldStorageDefinition('json_private_file', 'data_pipelines', 'data_pipelines', $storage_definition_json);
+function tide_data_pipeline_install($is_syncing) {
+  _tide_data_pipeline_install_csv_template_file();
 }
 
 /**
- * Grants data_importer role permissions to data_pipelines.
+ * Installs the CSV template file.
  */
-function tide_data_pipeline_update_10002() {
-  $role = Role::load('data_importer');
-  if ($role) {
-    $role->grantPermission('data_pipelines create')->grantPermission('data_pipelines edit')->grantPermission('data_pipelines list');
-    $role->save();
+function _tide_data_pipeline_install_csv_template_file() {
+  $file_directory = \Drupal::config('system.file')
+    ->get('default_scheme') . '://csv_templates';
+  \Drupal::service('file_system')
+    ->prepareDirectory($file_directory, FileSystemInterface::CREATE_DIRECTORY);
+  $module_path = \Drupal::service('extension.list.module')->getPath('tide_data_pipeline');
+  $csv_source = $module_path . '/data/Generic_dataset_template.csv';
+  \Drupal::service('file_system')
+    ->copy($csv_source, $file_directory . '/Generic_dataset_template.csv', FileExists::Replace);
+}
+
+/**
+ * Applies the dataset field enhancer to field_select_dataset in JSON:API.
+ */
+function tide_data_pipeline_update_11001() {
+  /** @var \Drupal\jsonapi_extras\Entity\JsonapiResourceConfig|null $resource_config */
+  $resource_config = \Drupal::entityTypeManager()
+    ->getStorage('jsonapi_resource_config')
+    ->load('paragraph--self_service_map');
+  if (!$resource_config) {
+    return t('The paragraph--self_service_map JSON:API resource config does not exist, skipped.');
   }
-  else {
-    \Drupal::moduleHandler()->loadInclude('tide_core', 'inc', 'includes/helpers');
-    $config_location = [\Drupal::service('extension.list.module')->getPath('tide_data_pipeline') . '/config/optional'];
-    $config_read = _tide_read_config('user.role.data_importer', $config_location, TRUE);
-    $storage = \Drupal::entityTypeManager()->getStorage('user_role');
-    $id = $storage->getIDFromConfigName('user.role.data_importer', $storage->getEntityType()->getConfigPrefix());
-    if ($storage->load($id) == NULL) {
-      $config_entity = $storage->createFromStorageRecord($config_read);
-      $config_entity->save();
-    }
-  }
+
+  $resource_fields = $resource_config->get('resourceFields') ?: [];
+  $resource_fields['field_select_dataset'] = [
+    'disabled' => FALSE,
+    'fieldName' => 'field_select_dataset',
+    'publicName' => $resource_fields['field_select_dataset']['publicName'] ?? 'field_select_dataset',
+    'enhancer' => [
+      'id' => 'dataset_field_enhancer',
+    ],
+  ];
+  $resource_config->set('resourceFields', $resource_fields)->save();
+
+  return t('Applied the dataset field enhancer to field_select_dataset.');
 }

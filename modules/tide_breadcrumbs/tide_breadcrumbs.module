@@ -1,0 +1,87 @@
+<?php
+
+/**
+ * @file
+ * Tide Breadcrumbs module functionality.
+ */
+
+use Drupal\tide_breadcrumbs\Hook\TideBreadcrumbsHooks;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_entity_bundle_field_info().
+ *
+ * Registers a computed field 'tide_breadcrumb' for node entities. This field
+ * is handled by the BreadcrumbComputedField class and provides a structured
+ * data representation of the breadcrumb trail, typically for use in
+ * decoupled applications or Search API indexing.
+ */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
+function tide_breadcrumbs_entity_bundle_field_info(EntityTypeInterface $entity_type, $bundle, array $base_field_definitions) {
+  return \Drupal::service(TideBreadcrumbsHooks::class)->entityBundleFieldInfo($entity_type, $bundle, $base_field_definitions);
+}
+
+/**
+ * Implements hook_entity_extra_field_info().
+ *
+ * Defines a pseudo-field (extra field) for the 'display' context of all node
+ * bundles. This allows the computed breadcrumb trail to be toggled and
+ * positioned via the "Manage Display" UI.
+ */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
+function tide_breadcrumbs_entity_extra_field_info() {
+  return \Drupal::service(TideBreadcrumbsHooks::class)->entityExtraFieldInfo();
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view().
+ *
+ * Responsible for rendering the visual representation of the breadcrumb trail
+ * when a node is viewed. It consumes the TideBreadcrumbBuilder service to
+ * generate the trail and formats it as a series of links separated by arrows.
+ */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
+function tide_breadcrumbs_node_view(array &$build, NodeInterface $node, EntityViewDisplayInterface $display, $view_mode) {
+  return \Drupal::service(TideBreadcrumbsHooks::class)->nodeView($build, $node, $display, $view_mode);
+}
+
+/**
+ * Implements hook_entity_storage_load().
+ *
+ * This hook is used to inject breadcrumb cache metadata (tags and contexts)
+ * directly into node entities as they are loaded from storage.
+ *
+ * This is critical for:
+ * - JSON:API: Ensures parent node tags appear in
+ * X-Drupal-Cache-Tags headers.
+ *
+ * PERFORMANCE:
+ * - Includes a CLI guard to prevent heavy breadcrumb calculation during
+ * bulk Drush operations or Cron jobs unless necessary.
+ *
+ * @see \Drupal\tide_breadcrumbs\TideBreadcrumbBuilder
+ * @see \Drupal\tide_breadcrumbs\BreadcrumbComputedField
+ */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
+function tide_breadcrumbs_node_storage_load(array $entities) {
+  return \Drupal::service(TideBreadcrumbsHooks::class)->nodeStorageLoad($entities);
+}
+
+/**
+ * Implements hook_tide_breadcrumb_alter().
+ *
+ * Overrides tide_core's baseline menu breadcrumb with the chained
+ * Primary/Section-site trail computed by tide_breadcrumbs, so the JSON-LD
+ * BreadcrumbList reflects the richer taxonomy-aware hierarchy whenever this
+ * module is enabled. URL normalisation (front-end host, https, /site-XXXX
+ * stripping) is still applied downstream by tide_core.
+ *
+ * @see \Drupal\tide_core\TideBreadcrumb::build()
+ * @see \Drupal\tide_breadcrumbs\TideBreadcrumbBuilder::buildFullTrail()
+ */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
+function tide_breadcrumbs_tide_breadcrumb_alter(array &$trail, NodeInterface $node, array $context) {
+  return \Drupal::service(TideBreadcrumbsHooks::class)->tideBreadcrumbAlter($trail, $node, $context);
+}

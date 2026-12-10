@@ -34,8 +34,10 @@ services:
     class: Drupal\tide_api\TideApiIncludeResolver
     decorates: jsonapi.include_resolver
     public: false
-    decoration_priority: 5
+    decoration_priority: -10
     arguments:
       - '@tide_api.include_resolver.inner'
       - '@entity_type.manager'
       - '@jsonapi.entity_access_checker'
+  Drupal\tide_api\Hook\TideApiHooks:
+    autowire: true

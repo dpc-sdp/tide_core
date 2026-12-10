@@ -4,6 +4,7 @@ namespace Drupal\tide_site\Commands;
 
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\taxonomy\Entity\Term;
+use Drupal\tide_site\TideSiteEnvironment;
 use Drush\Commands\DrushCommands;
 
 /**
@@ -34,9 +35,8 @@ class TideSiteCommands extends DrushCommands {
    */
   public function siteEnvDomainUpdate() {
     try {
-      $environment = getenv('LAGOON_GIT_BRANCH');
-      if ($environment == 'production') {
-        $this->output()->writeln($this->t('This command cannot run in Lagoon production environments.'));
+      if (TideSiteEnvironment::isProduction()) {
+        $this->output()->writeln($this->t('This command cannot run in production environments.'));
       }
       else {
         $fe_domains = getenv('FE_DOMAINS');
@@ -45,7 +45,7 @@ class TideSiteCommands extends DrushCommands {
             $domain = explode('|', $fe_domain);
             $term = Term::load($domain[0]);
             // Check if the term exists before trying to manipulate it.
-            if (!empty($term) && $term->bundle == 'sites') {
+            if (!empty($term) && $term->bundle() == 'sites') {
               $term->set('field_site_domains', str_replace('<br/>', "\r\n", $domain[1]));
               $term->save();
             }
@@ -60,7 +60,7 @@ class TideSiteCommands extends DrushCommands {
         }
       }
     }
-    catch (ConsoleException $exception) {
+    catch (\Exception $exception) {
       throw new \Exception($exception->getMessage());
     }
   }

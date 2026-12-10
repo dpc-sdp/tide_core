@@ -26,7 +26,7 @@ trait TideCommonTrait {
   /**
    * Overriding parent function.
    */
-  public function assertAuthenticatedByRole($role) {
+  public function assertAuthenticatedByRole(string $role): void {
     // Override parent assertion to allow using 'anonymous user' role without
     // actually creating a user with role. By default,
     // assertAuthenticatedByRole() will create a user with 'authenticated role'
@@ -72,6 +72,29 @@ JS;
     $result = $this->getSession()->wait($timeout * 1000, $condition);
     if (!$result) {
       throw new \RuntimeException('Unable to complete AJAX request.');
+    }
+  }
+
+  /**
+   * Wait for a dialog title to appear.
+   *
+   * @Then /^I wait for the dialog title "([^"]*)" to appear$/
+   */
+  public function waitForDialogTitle(string $title) {
+    $encoded_title = json_encode($title, JSON_THROW_ON_ERROR);
+    $condition = <<<JS
+      (function() {
+        return Array.from(document.querySelectorAll('[role="dialog"] .ui-dialog-title'))
+          .some(function (element) {
+            return element.textContent.trim() === $encoded_title;
+          });
+      }());
+JS;
+    $timeout = $this->getMinkParameter('ajax_timeout');
+    $result = $this->getSession()->wait($timeout * 1000, $condition);
+
+    if (!$result) {
+      throw new \RuntimeException(sprintf('Dialog title "%s" did not appear.', $title));
     }
   }
 
@@ -128,6 +151,60 @@ JS;
       throw new \Exception('The horizontal tab with text "' . $text . '" not found.');
     }
     $link->click();
+  }
+
+  /**
+   * @Then /^I click on the element "([^"]*)"$/
+   *
+   * @param string $selector
+   *   A CSS selector.
+   */
+  public function clickOnElement(string $selector) {
+    $page = $this->getSession()->getPage();
+    $element = $page->find('css', $selector);
+    if ($element === NULL) {
+      throw new \Exception('The element "' . $selector . '" was not found.');
+    }
+    $element->click();
+  }
+
+  /**
+   * @Then /^I click on the modal element "([^"]*)"$/
+   *
+   * @param string $selector
+   *   A CSS selector.
+   */
+  public function clickOnModalElement(string $selector) {
+    $page = $this->getSession()->getPage();
+    $element = $page->find('css', "[role='dialog'] {$selector}");
+    if ($element === NULL) {
+      throw new \Exception('The element "' . $selector . '" was not found in modal.');
+    }
+    $element->click();
+  }
+
+  /**
+   * @Then /^I click on iFramed element "([^"]*)" within "([^"]*)"$/
+   *
+   * @param string $selector
+   *   A CSS selector.
+   * @param string $name
+   *   An iFrame name.
+   */
+  public function clickOnIframedElement(string $selector, string $name) {
+    $this->getSession()->switchToIFrame($name);
+
+    $page = $this->getSession()->getPage();
+    $element = $page->find('css', $selector);
+
+    if ($element === NULL) {
+      throw new \Exception('The element "' . $selector . '" was not found in iframe.');
+    }
+
+    $element->focus();
+    $element->click();
+
+    $this->getSession()->switchToIFrame();
   }
 
   /**

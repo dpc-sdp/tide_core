@@ -5,22 +5,38 @@
  * Contains tide_tfa.module.
  */
 
+use Drupal\tide_tfa\Hook\TideTfaHooks;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\user\UserInterface;
 
 /**
  * Implements hook_form_alter().
  */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
 function tide_tfa_form_alter(&$form, FormStateInterface $form_state, $form_id) {
-  // [SD-375] Bypass tfa during reset pass for all users.
-  if ($form_id == 'tfa_settings_form') {
-    if (isset($form['reset_pass_skip_enabled'])) {
-      $form['reset_pass_skip_enabled']['#description'] = t('Allow TFA to be bypassed during password reset by the authenticated user.');
-    }
-  }
-  if ($form_id == 'tfa_entry_form') {
-    // [SD-294] Change the label of the 'Send' button.
-    if (isset($form['actions']['send'])) {
-      $form['actions']['send']['#value'] = t('Email me a verification code');
-    }
-  }
+  return \Drupal::service(TideTfaHooks::class)->formAlter($form, $form_state, $form_id);
+}
+
+/**
+ * Implements hook_menu_local_tasks_alter().
+ */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
+function tide_tfa_menu_local_tasks_alter(&$data, $route_name, &$ref_root) {
+  return \Drupal::service(TideTfaHooks::class)->menuLocalTasksAlter($data, $route_name, $ref_root);
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
+function tide_tfa_preprocess_status_messages(&$variables) {
+  return \Drupal::service(TideTfaHooks::class)->preprocessStatusMessages($variables);
+}
+
+/**
+ * Implements hook_user_login().
+ */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
+function tide_tfa_user_login(UserInterface $account) {
+  return \Drupal::service(TideTfaHooks::class)->userLogin($account);
 }

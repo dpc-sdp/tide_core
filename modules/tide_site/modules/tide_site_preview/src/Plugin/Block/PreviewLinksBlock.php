@@ -119,7 +119,15 @@ class PreviewLinksBlock extends BlockBase implements ContainerFactoryPluginInter
    * {@inheritdoc}
    */
   public function blockAccess(AccountInterface $account) {
-    return AccessResult::allowedIf($account->hasPermission('view tide_site preview links'));
+    $access = AccessResult::allowedIf($account->hasPermission('view tide_site preview links'));
+
+    if (!$this->currentNode || !$this->isValidRoute()) {
+      return $access;
+    }
+
+    \Drupal::moduleHandler()->alter('tide_site_preview_links_block_access', $access, $this->currentNode);
+
+    return $access;
   }
 
   /**
@@ -235,8 +243,8 @@ class PreviewLinksBlock extends BlockBase implements ContainerFactoryPluginInter
       try {
         $node = $this->routeMatch->getParameter('node_revision');
       }
-      catch (Exception $exception) {
-        watchdog_exception('tide_site_preview', $exception);
+      catch (\Exception $exception) {
+        tide_core_log_exception('tide_site_preview', $exception);
         $node = NULL;
       }
     }

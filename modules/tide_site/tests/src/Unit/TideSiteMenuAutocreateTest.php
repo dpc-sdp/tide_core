@@ -2,18 +2,19 @@
 
 namespace Drupal\Tests\tide_site\Unit;
 
+use Drupal\tide_site\TideSiteMenuAutocreate;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+
 /**
  * Tests for TideSiteMenuAutocreate class.
- *
- * @coversDefaultClass Drupal\tide_site\TideSiteMenuAutocreate
- * @group tide
  */
-class TideSiteMenuAutocreateTest extends TideSiteTest {
+#[CoversClass(TideSiteMenuAutocreate::class)]
+#[Group('tide')]
+class TideSiteMenuAutocreateTest extends TideSiteTestBase {
 
-  /**
-   * @covers ::toMachineName
-   * @dataProvider providerToMachineName
-   */
+  #[DataProvider('providerToMachineName')]
   public function testToMachineName($input, $delimiter, $expected) {
     $mock = self::createMock('Drupal\tide_site\TideSiteMenuAutocreate');
     $actual = $this->callProtectedMethod($mock, 'toMachineName', [$input, $delimiter]);
@@ -23,7 +24,7 @@ class TideSiteMenuAutocreateTest extends TideSiteTest {
   /**
    * Data provider to test toMachineName() method.
    */
-  public function providerToMachineName() {
+  public static function providerToMachineName() {
     return [
       ['', '_', ''],
       ['abc', '_', 'abc'],
@@ -39,10 +40,7 @@ class TideSiteMenuAutocreateTest extends TideSiteTest {
     ];
   }
 
-  /**
-   * @covers ::makeMenuLabel
-   * @dataProvider providerMakeMenuLabel
-   */
+  #[DataProvider('providerMakeMenuLabel')]
   public function testMakeMenuLabel($menu_title, $parents, $expected) {
     $mock = self::prepareMock('Drupal\tide_site\TideSiteMenuAutocreate', [
       'loadTermParents' => $this->prepareMockTermParents($parents),
@@ -54,7 +52,7 @@ class TideSiteMenuAutocreateTest extends TideSiteTest {
   /**
    * Data provider to test makeMenuLabel() method.
    */
-  public function providerMakeMenuLabel() {
+  public static function providerMakeMenuLabel() {
     return [
       ['', [], ''],
       ['abc', [], 'abc'],
@@ -64,10 +62,7 @@ class TideSiteMenuAutocreateTest extends TideSiteTest {
     ];
   }
 
-  /**
-   * @covers ::makeMenuName
-   * @dataProvider providerMakeMenuName
-   */
+  #[DataProvider('providerMakeMenuName')]
   public function testMakeMenuName($menu_title, $parents, $expected) {
     $mock = self::prepareMock('Drupal\tide_site\TideSiteMenuAutocreate', [
       'loadTermParents' => $this->prepareMockTermParents($parents),
@@ -78,14 +73,17 @@ class TideSiteMenuAutocreateTest extends TideSiteTest {
 
   /**
    * Data provider to test makeMenuName() method.
+   *
+   * Menu names are built from term ids (mocked sequentially from 1, ordered
+   * from the term to the "oldest" parent) and truncated to 32 characters.
    */
-  public function providerMakeMenuName() {
+  public static function providerMakeMenuName() {
     return [
       ['abc', [], 'site-abc'],
-      ['abc', ['t1'], 'site-abc-t1'],
-      ['abc', ['t1', 'p1'], 'site-abc-p1-t1'],
-      ['abc', ['t1', 'p1', 'p2'], 'site-abc-p2-p1-t1'],
-      ['abc', ['t1', 'p1 p11', 'p2 p21'], 'site-abc-p2-p21-p1-p11-t1'],
+      ['abc', ['t1'], 'site-abc-1'],
+      ['abc', ['t1', 'p1'], 'site-abc-2-1'],
+      ['abc', ['t1', 'p1', 'p2'], 'site-abc-3-2-1'],
+      ['a very long menu title indeed', ['t1', 'p1'], 'site-a-very-long-menu-title-inde'],
     ];
   }
 

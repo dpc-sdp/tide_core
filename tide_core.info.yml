@@ -2,21 +2,21 @@ name: 'Tide Core'
 description: 'Provides core components required by other features.'
 type: module
 package: Tide
-core_version_requirement: ^10
+core_version_requirement: ^10 || ^11
 dependencies:
   - address:address
   - allowed_formats:allowed_formats
   - better_exposed_filters:better_exposed_filters
-  - ckeditor5_embedded_content:ckeditor5_embedded_content
+  - embedded_content:embedded_content
   - clamav:clamav
   - config_split:config_split
-  - config_update:config_update
   - config_ignore:config_ignore
   - diff:diff
   - drupal:block
   - drupal:block_content
   - drupal:content_moderation
   - drupal:ckeditor5
+  - ckeditor_iframe:ckeditor_iframe
   - drupal:datetime_range
   - drupal:dynamic_page_cache
   - drupal:entity_embed
@@ -62,6 +62,8 @@ dependencies:
   - media_entity_audio:media_entity_audio
   - metatag:metatag
   - metatag:metatag_open_graph
+  - schema_metatag:schema_metatag
+  - schema_metatag:schema_web_page
   - override_node_options:override_node_options
   - paragraphs:paragraphs
   - paragraphs:paragraphs_library
@@ -118,6 +120,7 @@ dependencies:
   - drupal:user
   - drupal:path_alias
   - prlp:prlp
+  - json_field:json_field
   - key_value_field:key_value_field
   - pathauto:pathauto
   - entity_browser:entity_browser
@@ -125,6 +128,8 @@ dependencies:
   - create_menus_permission:create_menus_permission
   - search_api:search_api
   - search_api_exclude_entity:search_api_exclude_entity
+  - views_bulk_operations:views_bulk_operations
+  - views_bulk_edit:views_bulk_edit
 themes:
   - claro
 config_devel:
@@ -154,6 +159,8 @@ config_devel:
     - field.field.user.user.field_business_contact_number
     - field.field.user.user.field_business_name
     - field.field.user.user.field_notes
+    - field.storage.node.body
+    - field.storage.block_content.body
     - field.storage.node.field_audience
     - field.storage.node.field_featured_image
     - field.storage.node.field_landing_page_intro_text
@@ -175,6 +182,7 @@ config_devel:
     - field.storage.node.field_tags
     - field.storage.node.field_topic
     - field.storage.node.field_whats_next
+    - field.storage.media.field_secure_file
     - field.storage.paragraph.field_paragraph_accordion
     - field.storage.paragraph.field_paragraph_accordion_body
     - field.storage.paragraph.field_paragraph_accordion_name

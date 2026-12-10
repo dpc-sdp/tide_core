@@ -5,6 +5,10 @@
  * Tide Dashboard.
  */
 
+use Drupal\tide_dashboard\Hook\TideDashboardHooks;
+use Drupal\Core\Breadcrumb\Breadcrumb;
+use Drupal\Core\Routing\RouteMatchInterface;
+
 /**
  * Implements hook_toolbar_alter().
  *
@@ -12,12 +16,9 @@
  *
  * @see workbench_toolbar()
  */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
 function tide_dashboard_toolbar_alter(&$items) {
-  $items['administration']['#attached']['library'][] = 'tide_dashboard/toolbar.icons';
-  $user = \Drupal::currentUser();
-  if (!$user->hasPermission('access workbench menu')) {
-    unset($items['workbench']);
-  }
+  return \Drupal::service(TideDashboardHooks::class)->toolbarAlter($items);
 }
 
 /**
@@ -33,9 +34,24 @@ function _tide_dashboard_workbench_content_title_callback() {
 /**
  * Implements hook_user_login().
  */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
 function tide_dashboard_user_login() {
-  $request = \Drupal::service('request_stack')->getCurrentRequest();
-  if (($request->query->has('destination')) === FALSE) {
-    $request->query->set('destination', '/admin/workbench');
-  }
+  return \Drupal::service(TideDashboardHooks::class)->userLogin();
+}
+
+/**
+ * Alters the system breadcrumb for authenticated users.
+ *
+ * Replaces the default "Home" breadcrumb link (which normally points to
+ * the <front> route) with a link to '/admin/workbench' for logged-in users.
+ *
+ * This ensures that administrators and editors navigating within the
+ * backend are directed back to the Workbench dashboard instead of the
+ * public homepage when using breadcrumb navigation.
+ *
+ * Anonymous users are excluded from this alteration.
+ */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
+function tide_dashboard_system_breadcrumb_alter(Breadcrumb &$breadcrumb, RouteMatchInterface $route_match, array $context) {
+  return \Drupal::service(TideDashboardHooks::class)->systemBreadcrumbAlter($breadcrumb, $route_match, $context);
 }

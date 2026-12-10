@@ -21,4 +21,7 @@ function tide_tfa_install() {
 
   // Setup TFA role permissions.
   $tideTfaOperation->setupTfaRolePermissions();
+
+  // Setup view password.
+  $tideTfaOperation->setupViewPassword();
 }
