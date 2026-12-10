@@ -4,9 +4,11 @@ namespace Drupal\tide_edit_protection\Hook;
 
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Component\Utility\Html;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\tide_edit_protection\Plugin\Action\TideBreakLock;
 use Drupal\user\Entity\User;
 use Drupal\views\ViewExecutable;
 
@@ -183,6 +185,42 @@ class TideEditProtectionHooks {
     // Configuration entities have string IDs and cannot have content locks.
     if ($content_lock->isLockable($entity)) {
       $content_lock->release($entity);
+    }
+  }
+
+  /**
+   * Implements hook_entity_operation_alter().
+   *
+   * Content lock offers "Break lock" to anyone with the "break content lock"
+   * permission. Only offer it to users who can also update the entity, so
+   * that site restrictions apply.
+   *
+   * @see \Drupal\tide_edit_protection\Routing\RouteSubscriber
+   */
+  #[Hook('entity_operation_alter')]
+  public function entityOperationAlter(array &$operations, EntityInterface $entity, ?CacheableMetadata $cacheability = NULL) {
+    if (!isset($operations['break_lock'])) {
+      return;
+    }
+    $access = $entity->access('update', NULL, TRUE);
+    $cacheability?->addCacheableDependency($access);
+    if (!$access->isAllowed()) {
+      unset($operations['break_lock']);
+    }
+  }
+
+  /**
+   * Implements hook_action_info_alter().
+   *
+   * Make the "Break lock" bulk actions apply the same access rules as the
+   * break lock route.
+   */
+  #[Hook('action_info_alter')]
+  public function actionInfoAlter(array &$definitions) {
+    foreach ($definitions as $id => $definition) {
+      if (str_starts_with($id, 'entity:break_lock:')) {
+        $definitions[$id]['class'] = TideBreakLock::class;
+      }
     }
   }
 
