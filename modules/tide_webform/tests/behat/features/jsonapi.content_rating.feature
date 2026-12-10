@@ -56,3 +56,21 @@ Feature: JSON API Webform
         }
       }
       """
+
+  Scenario: Send POST request with an administrative field to the Content Rating form
+    Given the "Content-Type" request header is "application/vnd.api+json"
+    And the request body is:
+      """
+      {
+        "data": {
+          "type": "webform_submission--tide_webform_content_rating",
+          "attributes": {
+            "remote_addr": "1.2.3.4",
+            "data": "url: '/home'\nwas_this_page_helpful: 'Yes'\ncomments: 'TEST\n Content Rating comment'",
+            "notes": "TEST administrative notes"
+          }
+        }
+      }
+      """
+    When I request "/api/v1/webform_submission/tide_webform_content_rating" using HTTP POST
+    Then the response is "client error"
