@@ -8,12 +8,15 @@ use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\webform\Entity\Webform;
 use Drupal\webform\Entity\WebformSubmission;
 use Drupal\webform\WebformSubmissionForm;
+use Drupal\webform\WebformSubmissionInterface;
 
 /**
  * Hook implementations for the tide webform module.
@@ -268,6 +271,60 @@ class TideWebformHooks {
       }
     }
     return AccessResult::neutral();
+  }
+
+  /**
+   * Fields a submitter can set when creating a submission via JSON:API.
+   *
+   * - data: the submitted values.
+   * - remote_addr: the frontend always sends a placeholder IP address.
+   */
+  const JSONAPI_CREATE_FIELDS = ['data', 'remote_addr'];
+
+  /**
+   * Implements hook_entity_field_access().
+   *
+   * Since SA-CONTRIB-2026-0415, webform requires the 'update any submission'
+   * access to edit the base fields of a submission. JSON:API checks the 'edit'
+   * access of every submitted field when creating an entity, so users who can
+   * only create submissions can no longer post them.
+   *
+   * This grants the 'edit' access to the fields the frontend submits, only
+   * for a new submission created via JSON:API by a user who has the create
+   * access to its webform. All other fields, and all existing submissions,
+   * keep the access set by webform.
+   *
+   * @see \Drupal\webform\WebformSubmissionAccessControlHandler::checkFieldAccess()
+   * @see \Drupal\jsonapi\Controller\EntityResource::createIndividual()
+   */
+  #[Hook('entity_field_access')]
+  public function entityFieldAccess($operation, FieldDefinitionInterface $field_definition, AccountInterface $account, ?FieldItemListInterface $items = NULL) {
+    if ($operation !== 'edit' || !$items || $field_definition->getTargetEntityTypeId() !== 'webform_submission') {
+      return AccessResult::neutral();
+    }
+    if (!in_array($field_definition->getName(), static::JSONAPI_CREATE_FIELDS, TRUE)) {
+      return AccessResult::neutral();
+    }
+    $webform_submission = $items->getEntity();
+    if (!$webform_submission instanceof WebformSubmissionInterface || !$webform_submission->isNew()) {
+      return AccessResult::neutral();
+    }
+    // The result depends on the request and on the submission being new.
+    $neutral = AccessResult::neutral()->setCacheMaxAge(0);
+    if (!\Drupal::request()->attributes->get('_is_jsonapi', FALSE)) {
+      return $neutral;
+    }
+    $webform = $webform_submission->getWebform();
+    if (!$webform) {
+      return $neutral;
+    }
+    /** @var \Drupal\webform\WebformAccessRulesManagerInterface $webform_access_rules_manager */
+    $webform_access_rules_manager = \Drupal::service('webform.access_rules_manager');
+    $webform_access = $webform_access_rules_manager->checkWebformAccess('create', $account, $webform);
+    if (!$webform_access->isAllowed()) {
+      return $neutral;
+    }
+    return AccessResult::allowed()->setCacheMaxAge(0);
   }
 
   /**
