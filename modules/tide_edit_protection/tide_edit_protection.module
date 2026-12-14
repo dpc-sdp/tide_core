@@ -6,6 +6,7 @@
  */
 
 use Drupal\tide_edit_protection\Hook\TideEditProtectionHooks;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
@@ -60,4 +61,20 @@ function tide_edit_protection_preprocess_status_messages(&$variables) {
 #[\Drupal\Core\Hook\Attribute\LegacyHook]
 function tide_edit_protection_entity_predelete(EntityInterface $entity) {
   return \Drupal::service(TideEditProtectionHooks::class)->entityPredelete($entity);
+}
+
+/**
+ * Implements hook_entity_operation_alter().
+ */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
+function tide_edit_protection_entity_operation_alter(array &$operations, EntityInterface $entity, ?CacheableMetadata $cacheability = NULL) {
+  \Drupal::service(TideEditProtectionHooks::class)->entityOperationAlter($operations, $entity, $cacheability);
+}
+
+/**
+ * Implements hook_action_info_alter().
+ */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
+function tide_edit_protection_action_info_alter(array &$definitions) {
+  \Drupal::service(TideEditProtectionHooks::class)->actionInfoAlter($definitions);
 }
