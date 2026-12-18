@@ -8,6 +8,8 @@
 use Drupal\tide_webform\Hook\TideWebformHooks;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\taxonomy\Entity\Term;
@@ -147,6 +149,14 @@ function tide_webform_entity_base_field_info(EntityTypeInterface $entity_type) {
 #[\Drupal\Core\Hook\Attribute\LegacyHook]
 function tide_webform_webform_submission_create_access(AccountInterface $account, array $context, $entity_bundle) {
   return \Drupal::service(TideWebformHooks::class)->webformSubmissionCreateAccess($account, $context, $entity_bundle);
+}
+
+/**
+ * Implements hook_entity_field_access().
+ */
+#[\Drupal\Core\Hook\Attribute\LegacyHook]
+function tide_webform_entity_field_access($operation, FieldDefinitionInterface $field_definition, AccountInterface $account, ?FieldItemListInterface $items = NULL) {
+  return \Drupal::service(TideWebformHooks::class)->entityFieldAccess($operation, $field_definition, $account, $items);
 }
 
 /**
