@@ -23,14 +23,14 @@ final class VicmapAddressMappingSettingsForm extends ConfigFormBase {
    * {@inheritdoc}
    */
   protected function getEditableConfigNames(): array {
-    return ['tide_webform.settings'];
+    return ['tide_webform.vicmap_address_mappings'];
   }
 
   /**
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
-    $config = $this->config('tide_webform.settings');
+    $config = $this->config('tide_webform.vicmap_address_mappings');
     $keys = $config->get('available_target_keys') ?? [];
 
     $form['default_source_key'] = [
@@ -56,7 +56,7 @@ final class VicmapAddressMappingSettingsForm extends ConfigFormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
-    $raw_lines = preg_split('/\r\n|\r|\n/', (string) $form_state->getValue('available_target_keys'));
+    $raw_lines = preg_split('/\r\n|\r|\n/', (string) $form_state->getValue('available_target_keys')) ?: [];
     $clean_keys = [];
 
     foreach ($raw_lines as $line) {
@@ -66,7 +66,7 @@ final class VicmapAddressMappingSettingsForm extends ConfigFormBase {
       }
     }
 
-    $this->config('tide_webform.settings')
+    $this->config('tide_webform.vicmap_address_mappings')
       ->set('default_source_key', trim((string) $form_state->getValue('default_source_key')))
       ->set('available_target_keys', array_values($clean_keys))
       ->save();
