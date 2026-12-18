@@ -5,5 +5,9 @@ services:
     decorates: webform_submission.exporter
     decoration_priority: 4
     arguments: ['@tide_webform.exporter.inner', '@config.factory', '@file_system', '@entity_type.manager', '@stream_wrapper_manager', '@plugin.manager.archiver', '@plugin.manager.webform.element', '@plugin.manager.webform.exporter']
+  tide_webform.vicmap_address_mapping_manager:
+    class: Drupal\tide_webform\Service\VicmapAddressMappingManager
+    arguments:
+      - '@config.factory'
   Drupal\tide_webform\Hook\TideWebformHooks:
     autowire: true

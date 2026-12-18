@@ -5,6 +5,7 @@
  * Install file.
  */
 
+use Drupal\Core\Config\FileStorage;
 use Drupal\tide_webform\TideOperation;
 
 /**
@@ -51,4 +52,35 @@ function tide_webform_update_11001() {
   if ($changed) {
     $config->save();
   }
+}
+
+/**
+ * Installs tide_webform.vicmap_address_mappings configuration.
+ */
+function tide_webform_update_11002(): string {
+  $config_name = 'tide_webform.vicmap_address_mappings';
+  $config_factory = \Drupal::configFactory();
+
+  if (!$config_factory->get($config_name)->isNew()) {
+    return (string) t('Configuration %name already exists; skipped install.', [
+      '%name' => $config_name,
+    ]);
+  }
+
+  $module_path = \Drupal::service('extension.list.module')->getPath('tide_webform');
+  $config_path = $module_path . '/config/install';
+  $source_storage = new FileStorage($config_path);
+  $data = $source_storage->read($config_name);
+
+  if (!is_array($data)) {
+    throw new \RuntimeException(sprintf('Missing or invalid default configuration file for %s in %s.', $config_name, $config_path));
+  }
+
+  $config_factory->getEditable($config_name)
+    ->setData($data)
+    ->save();
+
+  return (string) t('Installed %name configuration.', [
+    '%name' => $config_name,
+  ]);
 }

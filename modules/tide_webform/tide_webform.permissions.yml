@@ -1,0 +1,4 @@
+administer tide webform vicmap mappings:
+  title: 'Administer Tide Webform Vicmap mappings'
+  description: 'Configure available Vicmap address target keys for Webform field mappings.'
+  restrict access: true
