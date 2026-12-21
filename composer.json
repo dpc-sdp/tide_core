@@ -248,7 +248,8 @@
             },
             "drupal/jsonapi_extras": {
                 "Make max value of page[limit] configurable per entity/bundle - https://www.drupal.org/project/jsonapi_extras/issues/2884292#comment-14794882": "https://www.drupal.org/files/issues/2022-11-21/max_page_limit_configuration-2884292-33.patch",
-                "Provide schemas for the string date, UUID link and URL link enhancers": "https://raw.githubusercontent.com/dpc-sdp/tide_core/master/patches/drupal11/jsonapi-extras-enhancer-schema.patch"
+                "Provide schemas for the string date, UUID link and URL link enhancers": "https://raw.githubusercontent.com/dpc-sdp/tide_core/master/patches/drupal11/jsonapi-extras-enhancer-schema.patch",
+                "Rebuild routes before saving roles in jsonapi_extras_update_9002": "https://gist.githubusercontent.com/vincent-gao/0ae56d0b3a473bc0b46616b9014d262b/raw/a76da1e1f5e94726b9b435237279dcf3c2dce653/jsonapi_extras-9002-rebuild-router.patch"
             },
             "drupal/jsonapi_menu_items": {
                 "Allow filtering of response payload - https://www.drupal.org/project/jsonapi_menu_items/issues/3350524 (rerolled for 1.2.9)": "https://gist.githubusercontent.com/vincent-gao/a70f98184d110e844ba987af61d24be2/raw/9a7b860c9a1c57cfd495978999074a7855338c60/jsonapi-menu-items-filter-fields-1.2.9.patch"
