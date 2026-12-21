@@ -51,6 +51,10 @@ CONFIGURATION
 * A general configuration page is available at /admin/config/development/tide_jira.
 * During installation, a default JIRA endpoint is configured. The username and password are retrieved from the environment variables `JIRA_USERNAME` and `JIRA_PASSWORD` using the Key module. Please make sure these are configured in the PHP environment.
 
+SANITIZATION
+------------
+`drush sql:sanitize` removes the Jira project (`field_jira_project`) from every taxonomy term. A database copied from production then creates no Jira tickets, even though it points at the production Jira endpoint. To test the integration on a sanitized copy, set a test Jira project on the editor's department (or the fallback department).
+
 
 TROUBLESHOOTING
 -----------
