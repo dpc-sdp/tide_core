@@ -126,6 +126,17 @@ class TideBreadcrumbsHooks {
   }
 
   /**
+   * Does nothing. Kept so deployments do not fail before caches are rebuilt.
+   *
+   * This used to implement hook_node_storage_load(). Drupal keeps the list of
+   * hook implementations until the next cache rebuild, so removing the method
+   * in the same release breaks every uncached node load until then.
+   *
+   * @todo Remove in the next release.
+   */
+  public function nodeStorageLoad(array $entities): void {}
+
+  /**
    * Implements hook_tide_breadcrumb_alter().
    *
    * Overrides tide_core's baseline menu breadcrumb with the chained

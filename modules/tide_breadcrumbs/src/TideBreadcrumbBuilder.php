@@ -573,7 +573,7 @@ class TideBreadcrumbBuilder {
       $this->buildFullTrail($node);
     }
 
-    $tags = $this->staticTags[$nid];
+    $tags = $this->staticTags[$nid] ?? $this->discoveredTags;
 
     // Primary Site Menu Dependency.
     if ($node->hasField('field_node_primary_site') && !$node->get('field_node_primary_site')->isEmpty()) {
