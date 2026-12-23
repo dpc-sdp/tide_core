@@ -2,6 +2,7 @@
 
 namespace Drupal\tide_breadcrumbs\Hook;
 
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
@@ -78,6 +79,12 @@ class TideBreadcrumbsHooks {
       $builder = \Drupal::service('tide_breadcrumbs.breadcrumb_builder');
       $trail = $builder->buildFullTrail($node);
 
+      // The trail depends on menus, site terms and other nodes.
+      CacheableMetadata::createFromRenderArray($build)
+        ->addCacheTags($builder->getCacheTags($node))
+        ->addCacheContexts($builder->getCacheContexts())
+        ->applyTo($build);
+
       if (!empty($trail)) {
         $breadcrumb_items = [];
         foreach ($trail as $item) {
@@ -119,70 +126,15 @@ class TideBreadcrumbsHooks {
   }
 
   /**
-   * Implements hook_entity_storage_load().
+   * Does nothing. Kept so deployments do not fail before caches are rebuilt.
    *
-   * This hook is used to inject breadcrumb cache metadata (tags and contexts)
-   * directly into node entities as they are loaded from storage.
+   * This used to implement hook_node_storage_load(). Drupal keeps the list of
+   * hook implementations until the next cache rebuild, so removing the method
+   * in the same release breaks every uncached node load until then.
    *
-   * This is critical for:
-   * - JSON:API: Ensures parent node tags appear in
-   * X-Drupal-Cache-Tags headers.
-   *
-   * PERFORMANCE:
-   * - Includes a CLI guard to prevent heavy breadcrumb calculation during
-   * bulk Drush operations or Cron jobs unless necessary.
-   *
-   * @see \Drupal\tide_breadcrumbs\TideBreadcrumbBuilder
-   * @see \Drupal\tide_breadcrumbs\BreadcrumbComputedField
+   * @todo Remove in the next release.
    */
-  #[Hook('node_storage_load')]
-  public function nodeStorageLoad(array $entities) {
-    if (PHP_SAPI === 'cli') {
-      return;
-    }
-
-    // Ignore the admin paths.
-    if (\Drupal::service('router.admin_context')->isAdminRoute()) {
-      return;
-    }
-
-    $request = \Drupal::request();
-    if (strpos($request->getRequestUri(), '/admin/') !== FALSE) {
-      return;
-    }
-
-    $is_processing = &drupal_static(__FUNCTION__ . '_running', FALSE);
-    if ($is_processing) {
-      return;
-    }
-
-    $is_processing = TRUE;
-
-    try {
-      $service = \Drupal::service('tide_breadcrumbs.breadcrumb_builder');
-      $processed = &drupal_static(__FUNCTION__, []);
-
-      foreach ($entities as $node) {
-        if ($node instanceof NodeInterface) {
-          $nid = $node->id();
-          if (!isset($processed[$nid])) {
-            $service->buildFullTrail($node);
-            $node->addCacheTags($service->getCacheTags($node));
-            $node->addCacheContexts($service->getCacheContexts());
-            $processed[$nid] = TRUE;
-          }
-        }
-      }
-    }
-    catch (\Exception $e) {
-      \Drupal::logger('tide_breadcrumbs')->error($e->getMessage());
-    }
-    finally {
-      // This ensures the lock is ALWAYS released.
-      // Even if an error occurs.
-      $is_processing = FALSE;
-    }
-  }
+  public function nodeStorageLoad(array $entities): void {}
 
   /**
    * Implements hook_tide_breadcrumb_alter().
