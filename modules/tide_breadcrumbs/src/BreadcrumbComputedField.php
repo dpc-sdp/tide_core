@@ -2,6 +2,8 @@
 
 namespace Drupal\tide_breadcrumbs;
 
+use Drupal\Core\Cache\Cache;
+use Drupal\Core\Cache\CacheableDependencyInterface;
 use Drupal\Core\Field\FieldItemList;
 use Drupal\Core\TypedData\ComputedItemListTrait;
 use Drupal\node\NodeInterface;
@@ -12,8 +14,13 @@ use Drupal\node\NodeInterface;
  * This field dynamically generates a breadcrumb trail based on the node's
  * primary site and section site taxonomy terms, bridging multiple menu
  * structures into a single unified trail.
+ *
+ * The field exposes the cacheability of the trail itself, so JSON:API only adds
+ * the breadcrumb cache tags to responses that output the breadcrumb. Do not add
+ * them to the node: nodes are shared through the entity cache, which leaks the
+ * tags into unrelated responses such as the menu linkset endpoint.
  */
-class BreadcrumbComputedField extends FieldItemList {
+class BreadcrumbComputedField extends FieldItemList implements CacheableDependencyInterface {
   use ComputedItemListTrait;
 
   /**
@@ -56,6 +63,31 @@ class BreadcrumbComputedField extends FieldItemList {
       $this->computeValue();
     }
     return parent::getValue();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getCacheTags() {
+    $node = $this->getEntity();
+    if (!$node instanceof NodeInterface) {
+      return [];
+    }
+    return \Drupal::service('tide_breadcrumbs.breadcrumb_builder')->getCacheTags($node);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getCacheContexts() {
+    return \Drupal::service('tide_breadcrumbs.breadcrumb_builder')->getCacheContexts();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getCacheMaxAge() {
+    return Cache::PERMANENT;
   }
 
 }

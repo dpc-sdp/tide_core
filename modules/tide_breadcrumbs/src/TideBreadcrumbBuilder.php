@@ -48,6 +48,13 @@ class TideBreadcrumbBuilder {
   protected $staticTrail = [];
 
   /**
+   * Static cache for the discovered cache tags, keyed by node ID.
+   *
+   * @var array
+   */
+  protected $staticTags = [];
+
+  /**
    * Static cache for ordered section terms per node.
    *
    * @var array
@@ -117,6 +124,7 @@ class TideBreadcrumbBuilder {
       }
 
       $this->staticTrail['new'] = [$home_crumb];
+      $this->staticTags['new'] = $this->discoveredTags;
       return $this->staticTrail['new'];
     }
 
@@ -213,6 +221,7 @@ class TideBreadcrumbBuilder {
     }
 
     $this->staticTrail[$targetNid] = $chained_trail;
+    $this->staticTags[$targetNid] = $this->discoveredTags;
     return $chained_trail;
   }
 
@@ -446,8 +455,7 @@ class TideBreadcrumbBuilder {
         /** @var \Drupal\Core\Language\LanguageManagerInterface $language_manager */
         $lang_code = \Drupal::languageManager()->getCurrentLanguage()->getId();
 
-        // Use direct db query to avoid triggering hook_node_storage_load().
-        // This prevents the infinite loop.
+        // Use a direct db query to avoid loading every node in the menu.
         $query = $this->database->select('node_field_data', 'nfd');
         $query->fields('nfd', ['title']);
         $query->condition('nfd.nid', $nid);
@@ -565,7 +573,7 @@ class TideBreadcrumbBuilder {
       $this->buildFullTrail($node);
     }
 
-    $tags = $this->discoveredTags;
+    $tags = $this->staticTags[$nid];
 
     // Primary Site Menu Dependency.
     if ($node->hasField('field_node_primary_site') && !$node->get('field_node_primary_site')->isEmpty()) {
